@@ -1,0 +1,189 @@
+{
+	"info": {
+		"_postman_id": "d85e3368-b31c-4074-8a5a-325cc006ac55",
+		"name": "ehab-backend-task-collection",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12564279",
+		"_collection_link": "https://dark-shadow-769218.postman.co/workspace/Fanzword-workspace~d5342669-735e-4318-860c-40ff6abe635c/collection/12564279-d85e3368-b31c-4074-8a5a-325cc006ac55?action=share&source=collection_link&creator=12564279"
+	},
+	"item": [
+		{
+			"name": "Webhook Handler",
+			"item": [
+				{
+					"name": "create job application event",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-webhook-token",
+								"value": "general-wehook-secret-token",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"id\": \"application-id\",\r\n  \"job_id\": \"associated-job-id\", \r\n  \"candidate_id\": \"candidate-id5\",\r\n  \"candidate\": {\r\n    \"phone_number\": \"+201210528772\",\r\n    \"first_name\": \"Jane\",\r\n    \"last_name\": \"Doe\",\r\n    \"email_address\": \"jane.doe@example.com\"\r\n  }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3000/api/webhook/job-application",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"api",
+								"webhook",
+								"job-application"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "API Development",
+			"item": [
+				{
+					"name": "Fetch all conversations",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "authorization",
+								"value": "Bearer general-secret-key",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:3000/api/conversations",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"api",
+								"conversations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Filter conversations by status",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "authorization",
+								"value": "Bearer general-secret-key",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:3000/api/conversations?status=COMPLETED",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"api",
+								"conversations"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "COMPLETED"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Retrieve single conversation by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "authorization",
+								"value": "Bearer general-secret-key",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:3000/api/conversations/5a352cb5-db82-4efb-b1e7-833edd075e79",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"api",
+								"conversations",
+								"5a352cb5-db82-4efb-b1e7-833edd075e79"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"auth": {
+				"type": "noauth"
+			},
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {},
+						"exec": [
+							""
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {},
+						"exec": [
+							""
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/api/hello",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"hello"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
