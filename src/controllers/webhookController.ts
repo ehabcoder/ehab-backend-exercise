@@ -1,9 +1,9 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response } from "express";
 import { body } from "express-validator";
 import candidateService from "@/services/candidateService";
 import conversationService from "@/services/conversationService";
 import { validatePhoneNumber } from "@/utils/phoneValidator";
-import { AppError } from "@/utils/errorHandler";
+import { AppError, asyncHandler } from "@/utils/errorHandler";
 
 /**
  * Webhook payload interface matching the expected format
@@ -53,63 +53,55 @@ export const webhookValidationRules = [
  * 4. Creates or updates candidate
  * 5. Creates conversation with CREATED status
  */
-export const handleJobApplication = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
-  try {
-    const payload: WebhookPayload = req.body;
+export const handleJobApplication = asyncHandler(async (req: Request, res: Response) => {
+  const payload: WebhookPayload = req.body;
 
-    // Validate phone number
-    const phoneValidation = validatePhoneNumber(payload.candidate.phone_number);
-    if (!phoneValidation.isValid) {
-      throw new AppError(phoneValidation.error || "Invalid phone number", 400);
-    }
-    // Check for active conversations
-    const hasActiveConversation = await candidateService.hasActiveConversations(
-      payload.candidate_id
-    );
-    if (hasActiveConversation) {
-      throw new AppError("Candidate has an active conversation", 409);
-    }
-
-    // Check for duplicate application (same candidate + job) even if COMPLETED
-    const isDuplicate = await conversationService.existsForCandidateAndJob(
-      payload.candidate_id,
-      payload.job_id
-    );
-    if (isDuplicate) {
-      throw new AppError(
-        "Candidate has already applied for this job. Duplicate applications are not allowed.",
-        409
-      );
-    }
-
-    // Create or update candidate
-    const candidate = await candidateService.upsertCandidate({
-      id: payload.candidate_id,
-      phoneNumber: phoneValidation.formatted || payload.candidate.phone_number,
-      firstName: payload.candidate.first_name,
-      lastName: payload.candidate.last_name,
-      emailAddress: payload.candidate.email_address,
-    });
-
-    // Create conversation with CREATED status
-    const conversation = await conversationService.createConversation({
-      candidateId: payload.candidate_id,
-      jobId: payload.job_id,
-    });
-
-    res.status(201).json({
-      status: "success",
-      message: "Conversation created successfully",
-      data: {
-        conversation,
-        candidate,
-      },
-    });
-  } catch (error) {
-    next(error);
+  // Validate phone number
+  const phoneValidation = validatePhoneNumber(payload.candidate.phone_number);
+  if (!phoneValidation.isValid) {
+    throw new AppError(phoneValidation.error || "Invalid phone number", 400);
   }
-};
+  // Check for active conversations
+  const hasActiveConversation = await candidateService.hasActiveConversations(
+    payload.candidate_id
+  );
+  if (hasActiveConversation) {
+    throw new AppError("Candidate has an active conversation", 409);
+  }
+
+  // Check for duplicate application (same candidate + job) even if COMPLETED
+  const isDuplicate = await conversationService.existsForCandidateAndJob(
+    payload.candidate_id,
+    payload.job_id
+  );
+  if (isDuplicate) {
+    throw new AppError(
+      "Candidate has already applied for this job. Duplicate applications are not allowed.",
+      409
+    );
+  }
+
+  // Create or update candidate
+  const candidate = await candidateService.upsertCandidate({
+    id: payload.candidate_id,
+    phoneNumber: phoneValidation.formatted || payload.candidate.phone_number,
+    firstName: payload.candidate.first_name,
+    lastName: payload.candidate.last_name,
+    emailAddress: payload.candidate.email_address,
+  });
+
+  // Create conversation with CREATED status
+  const conversation = await conversationService.createConversation({
+    candidateId: payload.candidate_id,
+    jobId: payload.job_id,
+  });
+
+  res.status(201).json({
+    status: "success",
+    message: "Conversation created successfully",
+    data: {
+      conversation,
+      candidate,
+    },
+  });
+});

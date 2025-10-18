@@ -71,14 +71,10 @@ export const errorHandler = (
 /**
  * Async handler wrapper to catch errors in async route handlers
  */
-// BUT, I'm not using this because it'll be more readable to 
-// use try-catch in the controller while reviewing the code
-/*
 export const asyncHandler = (fn: Function) => {
   return (req: Request, res: Response, next: NextFunction) => {
     Promise.resolve(fn(req, res, next)).catch(next);
   };
 };
-*/
 
 

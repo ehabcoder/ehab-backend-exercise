@@ -1,6 +1,11 @@
-import { PrismaClient, Conversation, ConversationStatus } from "@prisma/client";
+import { PrismaClient, Prisma, Conversation, ConversationStatus } from "@prisma/client";
 
 const prisma = new PrismaClient();
+
+// Type for Conversation with included Candidate
+export type ConversationWithCandidate = Prisma.ConversationGetPayload<{
+  include: { candidate: true };
+}>;
 
 export interface CreateConversationData {
   candidateId: string;
@@ -14,7 +19,7 @@ export class ConversationService {
   /**
    * Find all conversations with optional status filter
    */
-  async findAll(status?: ConversationStatus): Promise<Conversation[]> {
+  async findAll(status?: ConversationStatus): Promise<ConversationWithCandidate[]> {
     const where = status ? { status } : {};
 
     return await prisma.conversation.findMany({
@@ -33,7 +38,7 @@ export class ConversationService {
   /**
    * Find a conversation by ID with its candidate
    */
-  async findById(id: string): Promise<Conversation | null> {
+  async findById(id: string): Promise<ConversationWithCandidate | null> {
     return await prisma.conversation.findUnique({
       where: { id },
       include: {
@@ -69,7 +74,7 @@ export class ConversationService {
    */
   async createConversation(
     data: CreateConversationData
-  ): Promise<Conversation> {
+  ): Promise<ConversationWithCandidate> {
     return await prisma.conversation.create({
       data: {
         candidateId: data.candidateId,
@@ -89,7 +94,7 @@ export class ConversationService {
   async updateStatus(
     id: string,
     status: ConversationStatus
-  ): Promise<Conversation> {
+  ): Promise<ConversationWithCandidate> {
     return await prisma.conversation.update({
       where: { id },
       data: { status },
@@ -97,25 +102,6 @@ export class ConversationService {
         candidate: true,
       },
     });
-  }
-
-  /**
-   * Get conversation statistics
-   */
-  async getStatistics() {
-    const [total, created, ongoing, completed] = await Promise.all([
-      prisma.conversation.count(),
-      prisma.conversation.count({ where: { status: "CREATED" } }),
-      prisma.conversation.count({ where: { status: "ONGOING" } }),
-      prisma.conversation.count({ where: { status: "COMPLETED" } }),
-    ]);
-
-    return {
-      total,
-      created,
-      ongoing,
-      completed,
-    };
   }
 }
 
