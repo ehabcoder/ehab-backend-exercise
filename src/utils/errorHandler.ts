@@ -31,8 +31,8 @@ export const errorHandler = (
   err: Error | AppError,
   req: Request,
   res: Response,
-  // even I'm not using next but, it's Required for Express to recognize this as error handler
-  next: NextFunction 
+  // even I'm not using next but, it's Required for Express to recognize this as error handler function
+  next: NextFunction
 ) => {
   let statusCode = 500;
   let message = "Internal Server Error";
@@ -50,7 +50,7 @@ export const errorHandler = (
 
   const errorResponse: ErrorResponse = {
     status: "error",
-    message
+    message,
   };
 
   // Include stack trace in development
@@ -62,7 +62,7 @@ export const errorHandler = (
     message: message,
     stack: err.stack,
     url: req.url,
-    method: req.method
+    method: req.method,
   });
 
   res.status(statusCode).json(errorResponse);
@@ -76,5 +76,3 @@ export const asyncHandler = (fn: Function) => {
     Promise.resolve(fn(req, res, next)).catch(next);
   };
 };
-
-

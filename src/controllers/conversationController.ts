@@ -52,15 +52,6 @@ export const getAllConversations = asyncHandler(
           status: conv.status,
           created_at: conv.createdAt,
           updated_at: conv.updatedAt,
-          candidate: conv.candidate
-            ? {
-                id: conv.candidate.id,
-                phone_number: conv.candidate.phoneNumber,
-                first_name: conv.candidate.firstName,
-                last_name: conv.candidate.lastName,
-                email_address: conv.candidate.emailAddress,
-              }
-            : null,
         })),
       },
     });
@@ -95,15 +86,6 @@ export const getConversationById = asyncHandler(
           status: conversation.status,
           created_at: conversation.createdAt,
           updated_at: conversation.updatedAt,
-          candidate: conversation.candidate
-            ? {
-                id: conversation.candidate.id,
-                phone_number: conversation.candidate.phoneNumber,
-                first_name: conversation.candidate.firstName,
-                last_name: conversation.candidate.lastName,
-                email_address: conversation.candidate.emailAddress,
-              }
-            : null,
         },
       },
     });

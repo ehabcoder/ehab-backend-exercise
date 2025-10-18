@@ -28,8 +28,10 @@ router.post(
   handleJobApplication
 );
 
-// Conversation API endpoints
-// All require standard API authentication
+/*
+  Conversation API endpoints
+  All require standard API authentication
+*/
 
 // Get all conversations with optional status filter
 router.get(
