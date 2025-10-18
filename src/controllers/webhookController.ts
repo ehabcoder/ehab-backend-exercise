@@ -4,6 +4,7 @@ import candidateService from "@/services/candidateService";
 import conversationService from "@/services/conversationService";
 import { validatePhoneNumber } from "@/utils/phoneValidator";
 import { AppError, asyncHandler } from "@/utils/errorHandler";
+import { toConversationDto, toCandidateDto } from "@/mappers/conversationMapper";
 
 /**
  * Webhook payload interface matching the expected format
@@ -100,21 +101,8 @@ export const handleJobApplication = asyncHandler(async (req: Request, res: Respo
     status: "success",
     message: "Conversation created successfully",
     data: {
-      conversation: {
-        id: conversation.id,
-        candidate_id: conversation.candidateId,
-        job_id: conversation.jobId,
-        status: conversation.status,
-        created_at: conversation.createdAt,
-        updated_at: conversation.updatedAt,
-      },
-      candidate: {
-        id: candidate.id,
-        phone_number: candidate.phoneNumber,
-        first_name: candidate.firstName,
-        last_name: candidate.lastName,
-        email_address: candidate.emailAddress,
-      },
+      conversation: toConversationDto(conversation),
+      candidate: toCandidateDto(candidate),
     },
   });
 });

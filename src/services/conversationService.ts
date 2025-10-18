@@ -1,11 +1,6 @@
-import { PrismaClient, Prisma, Conversation, ConversationStatus } from "@prisma/client";
+import { PrismaClient, Conversation, ConversationStatus } from "@prisma/client";
 
 const prisma = new PrismaClient();
-
-// Type for Conversation with included Candidate
-export type ConversationWithCandidate = Prisma.ConversationGetPayload<{
-  include: { candidate: true };
-}>;
 
 export interface CreateConversationData {
   candidateId: string;
@@ -19,15 +14,11 @@ export class ConversationService {
   /**
    * Find all conversations with optional status filter
    */
-  async findAll(status?: ConversationStatus): Promise<ConversationWithCandidate[]> {
+  async findAll(status?: ConversationStatus): Promise<Conversation[]> {
     const where = status ? { status } : {};
 
     return await prisma.conversation.findMany({
       where,
-      include: {
-        // include the candidate for each conversation
-        candidate: true,
-      },
       // order by createdAt in descending order (newest first)
       orderBy: {
         createdAt: "desc",
@@ -36,14 +27,11 @@ export class ConversationService {
   }
 
   /**
-   * Find a conversation by ID with its candidate
+   * Find a conversation by ID
    */
-  async findById(id: string): Promise<ConversationWithCandidate | null> {
+  async findById(id: string): Promise<Conversation | null> {
     return await prisma.conversation.findUnique({
       where: { id },
-      include: {
-        candidate: true,
-      },
     });
   }
 
@@ -74,16 +62,12 @@ export class ConversationService {
    */
   async createConversation(
     data: CreateConversationData
-  ): Promise<ConversationWithCandidate> {
+  ): Promise<Conversation> {
     return await prisma.conversation.create({
       data: {
         candidateId: data.candidateId,
         jobId: data.jobId,
         status: "CREATED",
-      },
-      // include the candidate for the new conversation while returning the conversation
-      include: {
-        candidate: true,
       },
     });
   }
@@ -94,13 +78,10 @@ export class ConversationService {
   async updateStatus(
     id: string,
     status: ConversationStatus
-  ): Promise<ConversationWithCandidate> {
+  ): Promise<Conversation> {
     return await prisma.conversation.update({
       where: { id },
       data: { status },
-      include: {
-        candidate: true,
-      },
     });
   }
 }

@@ -3,6 +3,7 @@ import { param, query } from "express-validator";
 import { ConversationStatus } from "@prisma/client";
 import conversationService from "@/services/conversationService";
 import { AppError, asyncHandler } from "@/utils/errorHandler";
+import { toConversationDto, toConversationDtoArray } from "@/mappers/conversationMapper";
 
 /**
  * Validation rules for conversation ID parameter
@@ -43,16 +44,7 @@ export const getAllConversations = asyncHandler(
       status: "success",
       results: conversations.length,
       data: {
-        // I loop through conversations to format the response
-        // From CamelCase to snake_case, as suggested in the exercise file.
-        conversations: conversations.map((conv) => ({
-          id: conv.id,
-          candidate_id: conv.candidateId,
-          job_id: conv.jobId,
-          status: conv.status,
-          created_at: conv.createdAt,
-          updated_at: conv.updatedAt,
-        })),
+        conversations: toConversationDtoArray(conversations),
       },
     });
   }
@@ -79,14 +71,7 @@ export const getConversationById = asyncHandler(
     res.status(200).json({
       status: "success",
       data: {
-        conversation: {
-          id: conversation.id,
-          candidate_id: conversation.candidateId,
-          job_id: conversation.jobId,
-          status: conversation.status,
-          created_at: conversation.createdAt,
-          updated_at: conversation.updatedAt,
-        },
+        conversation: toConversationDto(conversation),
       },
     });
   }
