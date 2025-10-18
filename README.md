@@ -84,14 +84,21 @@ popp-backend-coding-exercise/
 │   ├── migrations/
 │   └── schema.prisma
 ├── src/
+│   ├── __tests__/
+│   │   ├── unit/
+│   │   │   ├── phoneValidator.test.ts
+│   │   │   └── conversationService.test.ts
+│   │   └── integration/
+│   │       └── webhookController.test.ts
 │   ├── app.ts
-│   ├── common/
 │   ├── controllers/
+│   ├── dtos/
+│   ├── mappers/
 │   ├── middleware/
 │   ├── routes/
 │   ├── server.ts
-│   └── services/
-├── tests/
+│   ├── services/
+│   └── utils/
 ├── tsconfig.json
 ├── webpack.config.js
 └── yarn.lock
@@ -107,6 +114,61 @@ popp-backend-coding-exercise/
 - `yarn prisma:migrate`: Run Prisma migrations in development (also generates the client)
 - `yarn prisma:migrate:deploy`: Run Prisma migrations in production (also generates the client)
 - `yarn prisma:studio`: Open Prisma Studio for database management
+- `yarn test`: Run all tests (unit + integration)
+- `yarn test:unit`: Run only unit tests
+- `yarn test:integration`: Run only integration tests
+- `yarn test:watch`: Run tests in watch mode
+
+## Testing
+
+The project uses Jest with TypeScript for testing. Tests are organized into two categories:
+
+### Test Structure
+
+```
+src/
+├── __tests__/
+│   ├── unit/                      # Unit tests (fast, isolated)
+│   │   ├── phoneValidator.test.ts
+│   │   └── conversationService.test.ts
+│   └── integration/               # Integration tests (full stack)
+│       └── webhookController.test.ts
+```
+
+### Unit Tests
+
+Unit tests focus on testing individual functions, services, and utilities in isolation with mocked dependencies:
+- **phoneValidator.test.ts**: Tests phone number validation and formatting logic
+- **conversationService.test.ts**: Tests conversation service methods with mocked Prisma
+
+Run unit tests only:
+```bash
+yarn test:unit
+```
+
+### Integration Tests
+
+Integration tests validate the full request-response cycle, including middleware, controllers, and services:
+- **webhookController.test.ts**: Tests the complete webhook flow with Express app setup
+
+Run integration tests only:
+```bash
+yarn test:integration
+```
+
+### Running All Tests
+
+```bash
+yarn test
+```
+
+### Test Coverage
+
+The project includes comprehensive test coverage for:
+- ✅ Phone number validation (international formats, E.164 formatting)
+- ✅ Conversation service (CRUD operations, status transitions)
+- ✅ Webhook business logic (validation, duplicate detection, error handling)
+- ✅ Middleware integration (authentication, validation, error handling)
 
 ## API Endpoints
 
@@ -189,8 +251,8 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 - The project uses Prisma as an ORM. When you run migrations (either `prisma:migrate` or `prisma:migrate:deploy`), it
   automatically generates the Prisma client.
 - Always run migrations after pulling changes from the repository that include schema modifications.
-- The `src/` directory contains the main application code, including controllers, routes, and services.
-- Tests can be added to the `tests/` directory.
+- The `src/` directory contains the main application code, including controllers, routes, services, DTOs, and mappers.
+- Tests are organized in `src/__tests__/` with separate folders for unit and integration tests.
 - The project uses Webpack for bundling, configured in `webpack.config.js`.
 
 ## License

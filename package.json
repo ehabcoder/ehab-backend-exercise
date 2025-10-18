@@ -16,6 +16,8 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
     "test": "jest",
+    "test:unit": "jest --testMatch='**/__tests__/unit/**/*.test.ts'",
+    "test:integration": "jest --testMatch='**/__tests__/integration/**/*.test.ts'",
     "test:watch": "jest --watch"
   },
   "dependencies": {
