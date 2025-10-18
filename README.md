@@ -130,9 +130,11 @@ src/
 ├── __tests__/
 │   ├── unit/                      # Unit tests (fast, isolated)
 │   │   ├── phoneValidator.test.ts
-│   │   └── conversationService.test.ts
+│   │   ├── conversationService.test.ts
+│   │   └── candidateService.test.ts
 │   └── integration/               # Integration tests (full stack)
-│       └── webhookController.test.ts
+│       ├── webhookController.test.ts
+│       └── conversationController.test.ts
 ```
 
 ### Unit Tests
@@ -140,6 +142,7 @@ src/
 Unit tests focus on testing individual functions, services, and utilities in isolation with mocked dependencies:
 - **phoneValidator.test.ts**: Tests phone number validation and formatting logic
 - **conversationService.test.ts**: Tests conversation service methods with mocked Prisma
+- **candidateService.test.ts**: Tests candidate service methods including upsert and active conversation detection
 
 Run unit tests only:
 ```bash
@@ -150,6 +153,7 @@ yarn test:unit
 
 Integration tests validate the full request-response cycle, including middleware, controllers, and services:
 - **webhookController.test.ts**: Tests the complete webhook flow with Express app setup
+- **conversationController.test.ts**: Tests conversation API endpoints with validation and error handling
 
 Run integration tests only:
 ```bash
@@ -167,8 +171,10 @@ yarn test
 The project includes comprehensive test coverage for:
 - ✅ Phone number validation (international formats, E.164 formatting)
 - ✅ Conversation service (CRUD operations, status transitions)
-- ✅ Webhook business logic (validation, duplicate detection, error handling)
-- ✅ Middleware integration (authentication, validation, error handling)
+- ✅ Candidate service (upsert operations, active conversation detection)
+- ✅ Webhook API (validation, duplicate detection, error handling)
+- ✅ Conversation API (filtering by status, UUID validation, error handling)
+- ✅ Middleware integration (authentication, validation, error handling, DTO mapping)
 
 ## API Endpoints
 
